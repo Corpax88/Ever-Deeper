@@ -147,6 +147,8 @@ var floor_texture: Texture2D
 var wall_texture: Texture2D
 var corner_texture: Texture2D
 var bedrock_surface_texture: Texture2D
+var bedrock_edge_texture: Texture2D
+var bedrock_corner_texture: Texture2D
 var entrance_texture: Texture2D
 var impact_texture: Texture2D
 var depth_shaft_texture: Texture2D
@@ -181,6 +183,8 @@ var cavern_by_id: Dictionary = {}
 var pocket_reward_cells: Dictionary = {}
 var active: = false
 var external_mine_held: = false
+var bedrock_target: = Vector2i(-1, -1)
+var bedrock_feedback_sent: = false
 var swing_active: = false
 var swing_elapsed: = 0.0
 var swing_duration: = 0.72
@@ -271,6 +275,8 @@ func _configure_mine(next_mine_id: String) -> void :
 	wall_texture = _texture(String(mine_assets.wall))
 	corner_texture = _texture(String(mine_assets.corner))
 	bedrock_surface_texture = _uncached_texture(String(mine_assets.unbreakable_surface))
+	bedrock_edge_texture = _texture(String(mine_assets.bedrock))
+	bedrock_corner_texture = _texture(String(mine_assets.bedrock_corner))
 	entrance_texture = _texture(String(mine_assets.entrance))
 	impact_texture = _texture(String(mine_assets.impact))
 	depth_shaft_texture = _texture(String(DEPTH_SHAFT_ASSETS[mine_id]))
@@ -349,6 +355,8 @@ func set_active(enabled: bool, entering: bool = false) -> void :
 	else:
 		player.release_visual_cache()
 	external_mine_held = false
+	bedrock_feedback_sent = false
+	MiningTargetLabel.clear_bedrock_feedback(self)
 	if not enabled:
 		_reset_heat_streak()
 		_reset_mining_visual_phase()
@@ -879,9 +887,11 @@ func _request_redraw() -> void :
 
 func _update_mining(delta: float) -> void :
 	var held: = external_mine_held or Input.is_action_pressed("mine")
+	if not held:
+		bedrock_feedback_sent = false
 	_update_heat_streak(delta, held)
 	if not swing_active:
-		if held and current_target.x >= 0 and blocks.has(current_target):
+		if held and _has_swing_target():
 			_start_swing()
 			player.set_mining_visual(true, _mining_visual_progress(0.0))
 		else:
@@ -898,13 +908,19 @@ func _update_mining(delta: float) -> void :
 	if swing_elapsed >= swing_duration:
 		var overflow: = maxf(0.0, swing_elapsed - swing_duration)
 		swing_active = false
-		if held and current_target.x >= 0 and blocks.has(current_target):
+		if held and _has_swing_target():
 			_start_swing()
 			swing_elapsed = fposmod(overflow, maxf(0.001, swing_duration))
 			player.set_mining_visual(true, _mining_visual_progress(swing_elapsed / maxf(0.001, swing_duration)))
 		else:
 			player.set_mining_visual(false)
 			_reset_mining_visual_phase()
+
+
+func _has_swing_target() -> bool:
+	return (current_target.x >= 0 and blocks.has(current_target)) or (
+		bedrock_target.x >= 0 and not bedrock_feedback_sent
+	)
 
 
 func _start_swing() -> void :
@@ -964,6 +980,8 @@ func _reset_heat_streak() -> void :
 
 func _mine_once(companion: bool = false) -> void :
 	var target: = current_target if current_target.x >= 0 else _find_mine_target()
+	if target.x < 0 and not companion:
+		target = bedrock_target
 	if target.x < 0 or not blocks.has(target):
 		AudioDirector.play_blocked()
 		message_changed.emit("Face a nearby mine wall before swinging")
@@ -971,8 +989,10 @@ func _mine_once(companion: bool = false) -> void :
 	var block: Dictionary = Dictionary(blocks[target])
 	var required_tool: = int(block.get("requires_tool", 0))
 	if String(block.kind) == "bedrock":
-		AudioDirector.play_blocked()
-		message_changed.emit("Ancient bedrock · this route cannot be bypassed")
+		if not companion and not bedrock_feedback_sent:
+			bedrock_feedback_sent = true
+			MiningTargetLabel.bedrock_hit(self, _target_contact_point(target), player.visual.feedback_screen_rects())
+			player.set_mining_visual(true, _mining_visual_progress(swing_elapsed / swing_duration), 1.0)
 		return
 	if required_tool > RunState.pickaxe_level:
 		AudioDirector.play_blocked()
@@ -1270,6 +1290,7 @@ func _depth_name() -> String:
 
 
 func _find_mine_target() -> Vector2i:
+	bedrock_target = Vector2i(-1, -1)
 	if not active:
 		return Vector2i(-1, -1)
 	var aim: Vector2 = Vector2(player.facing_vector).normalized()
@@ -1283,6 +1304,7 @@ func _find_mine_target() -> Vector2i:
 	var best_cell: = Vector2i(-1, -1)
 	var best_entry: = INF
 	var best_lateral: = INF
+	var bedrock_entry: = INF
 	var side: = Vector2( - aim.y, aim.x)
 	for row in range(maxi(0, min_cell.y), mini(rows - 1, max_cell.y) + 1):
 		for col in range(maxi(0, min_cell.x), mini(cols - 1, max_cell.x) + 1):
@@ -1290,9 +1312,13 @@ func _find_mine_target() -> Vector2i:
 			if not blocks.has(cell):
 				continue
 			var block: Dictionary = Dictionary(blocks[cell])
-			if String(block.get("kind", "")) == "bedrock":
-				continue
 			var tile_rect: = Rect2(Vector2(cell) * TILE_SIZE, Vector2.ONE * TILE_SIZE)
+			if String(block.get("kind", "")) == "bedrock":
+				var wall_entry: = _ray_rect_entry(origin, aim, tile_rect, max_travel + PLAYER_RADIUS)
+				if wall_entry > 0.01 and wall_entry < bedrock_entry:
+					bedrock_entry = wall_entry
+					bedrock_target = cell
+				continue
 			var entry: = _mine_target_entry(origin, aim, tile_rect, max_travel)
 			if entry <= 0.01:
 				continue
@@ -1314,7 +1340,7 @@ func _find_mine_target() -> Vector2i:
 		if trigger.x >= 0:
 			best_entry = barrier_entry
 			best_cell = trigger
-	if best_cell.x >= 0 and _bedrock_occludes_target(origin, best_cell):
+	if best_cell.x >= 0 and (bedrock_entry - PLAYER_RADIUS < best_entry - 0.01 or _bedrock_occludes_target(origin, best_cell)):
 		return Vector2i(-1, -1)
 	return best_cell
 
@@ -1865,6 +1891,8 @@ func _draw() -> void :
 	# authored bedrock surface last clips that spill exactly at the solid boundary.
 	for cell in visible_bedrock_cells:
 		_draw_bedrock_surface_cell(cell, Dictionary(blocks[cell]))
+	for cell in visible_bedrock_cells:
+		_draw_bedrock_face(cell)
 	_draw_concealed_discoveries(start, finish)
 	_draw_barrier_art()
 	_draw_cavern_landmarks()
@@ -1899,7 +1927,7 @@ func _exposed_floor_regions(start: Vector2i, finish: Vector2i) -> Array[Rect2]:
 func _terrain_section_has_content(row: int, first_col: int, last_col: int, pass_index: int) -> bool:
 	for col in range(first_col, last_col + 1):
 		var cell: Vector2i = Vector2i(col, row)
-		if pass_index == 3:
+		if pass_index == 4:
 			var index: int = row * cols + col
 			if not RunState.is_depth_entrance_discovered(mine_id) and depth_entrance_cells.has(index): return true
 			if concealed_cavern_cells.has(index) and not RunState.is_cavern_discovered(String(concealed_cavern_cells[index])): return true
@@ -1908,6 +1936,7 @@ func _terrain_section_has_content(row: int, first_col: int, last_col: int, pass_
 			if pass_index == 0: return true
 			if pass_index == 1 and _block_emits_mineable_edge(block) and _mineable_edge_open_sides(cell).has(true): return true
 			if pass_index == 2 and String(block.kind) == "bedrock": return true
+			if pass_index == 3 and String(block.kind) == "bedrock" and _bedrock_open_sides(cell).has(true): return true
 	return false
 
 
@@ -1924,9 +1953,8 @@ func _draw_partitioned_mine(start: Vector2i, finish: Vector2i) -> void:
 			for first_col in range(maxi(0, start.x), mini(cols - 1, finish.x) + 1, 6):
 				var last_col: int = mini(first_col + 5, mini(cols - 1, finish.x))
 				revisions[Vector2i(row, first_col)] = _terrain_strip_fingerprint(row, first_col, last_col, base_revision, cell_signatures)
-	# Keep the original four passes and row order. Bedrock still masks the
-	# overhanging mineable corners before concealed chambers are drawn.
-	for pass_index in 4:
+	# Paint continuous bedrock tops before their exposed faces and concealed chambers.
+	for pass_index in 5:
 		for row in range(maxi(0, start.y), mini(rows - 1, finish.y) + 1):
 			for first_col in range(maxi(0, start.x), mini(cols - 1, finish.x) + 1, 6):
 				var last_col: int = mini(first_col + 5, mini(cols - 1, finish.x))
@@ -1964,7 +1992,7 @@ func _terrain_strip_fingerprint(row: int, first_col: int, last_col: int, base_re
 
 
 func _draw_terrain_section(row: int, first_col: int, last_col: int, pass_index: int) -> void:
-	if pass_index == 3:
+	if pass_index == 4:
 		_draw_concealed_discoveries(Vector2i(first_col, row), Vector2i(last_col, row))
 		return
 	for col in range(first_col, last_col + 1):
@@ -1976,6 +2004,8 @@ func _draw_terrain_section(row: int, first_col: int, last_col: int, pass_index: 
 			1: _draw_block_edges(cell, block)
 			2:
 				if String(block.kind) == "bedrock": _draw_bedrock_surface_cell(cell, block)
+			3:
+				if String(block.kind) == "bedrock": _draw_bedrock_face(cell)
 
 
 func _visual_visible_rect(margin: Vector2) -> Rect2:
@@ -2335,6 +2365,28 @@ func _draw_natural_wall_face(cell: Vector2i, side: int) -> void :
 	CaveEdgeAssetDrawer.draw_mineable_edge(
 		_draw_canvas, wall_texture, cell, side, TILE_SIZE, absi(mine_id.hash()) % 11
 	)
+
+
+func _bedrock_open_sides(cell: Vector2i) -> Array[bool]:
+	var sides: Array[bool] = []
+	for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var neighbour: Vector2i = cell + offset
+		sides.append(
+			neighbour.x >= 0 and neighbour.x < cols and neighbour.y >= 0 and neighbour.y < rows
+			and not blocks.has(neighbour)
+		)
+	return sides
+
+
+func _draw_bedrock_face(cell: Vector2i) -> void:
+	var sides: = _bedrock_open_sides(cell)
+	var seed_offset: = absi(mine_id.hash()) % 11
+	for side in 4:
+		if sides[side]:
+			CaveEdgeAssetDrawer.draw_bedrock_edge(_draw_canvas, bedrock_edge_texture, cell, side, TILE_SIZE, seed_offset)
+	for corner in 4:
+		if sides[corner] and sides[(corner + 1) % 4]:
+			CaveEdgeAssetDrawer.draw_bedrock_corner(_draw_canvas, bedrock_corner_texture, cell, corner, TILE_SIZE, Color.WHITE, true)
 
 
 func _draw_bedrock_surface_cell(cell: Vector2i, block: Dictionary) -> void :

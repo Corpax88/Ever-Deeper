@@ -1,0 +1,45 @@
+name: Ever-Deeper permanent wall QA
+on:
+  push:
+    branches: [codex/bedrock-readability-20261129]
+    paths: ['.github/bedrock-readability/**', '.github/workflows/bedrock-readability.yml', 'tools/review_bedrock_readability.gd']
+permissions: {contents: read}
+concurrency: {group: ever-deeper-bedrock-readability-qa, cancel-in-progress: true}
+jobs:
+  review:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Install Godot 4.7.2
+        run: |
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Rebuild and render the release candidate
+        run: |
+          mkdir -p "$RUNNER_TEMP/base" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/native"
+          for name in index.html index.js index.wasm index.pck index.png index.icon.png index.apple-touch-icon.png index.audio.worklet.js index.audio.position.worklet.js; do
+            curl -fsSL --retry 2 "https://corpax88.github.io/Ever-Deeper/dev/$name" -o "$RUNNER_TEMP/base/$name"
+          done
+          python3 .github/bedrock-readability/package.py "$RUNNER_TEMP/base/index.pck" "$RUNNER_TEMP/candidate"
+          cp "$RUNNER_TEMP/candidate/"{manifest.json,qa-build-receipt.json} "$RUNNER_TEMP/evidence/"
+          for size in 667x375 844x390 932x430; do
+            export BEDROCK_OUTPUT="$RUNNER_TEMP/evidence/$size"
+            export XDG_DATA_HOME="$RUNNER_TEMP/native/$size"
+            mkdir -p "$BEDROCK_OUTPUT"
+            "$GODOT_BIN" --audio-driver Dummy --path "$RUNNER_TEMP/native" --main-pack "$RUNNER_TEMP/candidate/index.pck" --resolution "$size" --script "$GITHUB_WORKSPACE/tools/review_bedrock_readability.gd" > "$BEDROCK_OUTPUT/godot.log" 2>&1
+            grep -F BEDROCK_REVIEW_OK "$BEDROCK_OUTPUT/godot.log"
+            test "$(find "$BEDROCK_OUTPUT" -name '*.png' | wc -l)" -eq 10
+            if grep -E 'SCRIPT ERROR|^ERROR:' "$BEDROCK_OUTPUT/godot.log"; then exit 1; fi
+          done
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --ignore-scripts && npx playwright install webkit
+      - name: Ordinary WebKit startup and save
+        run: node .github/hunt-followup/startup.mjs "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/evidence/webkit"
+        env: {EXPECTED_VERSION: '1.0.0-dev.15.72', CANDIDATE_SOURCE: '${{ github.sha }}'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: bedrock-readability-evidence, path: '${{ runner.temp }}/evidence', retention-days: 30}

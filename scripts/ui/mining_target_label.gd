@@ -68,8 +68,28 @@ static func present(world: Node2D, canvas: Transform2D, world_rect: Rect2, text:
 
 
 static func passage_open(world: Node2D, canvas: Transform2D, world_rect: Rect2, hero_rects: Array[Rect2]) -> void:
-	present(world, canvas, world_rect, "PASSAGE OPEN · 10 / 10", hero_rects, "PassageFeedback")
-	var label: Label = world.get_node("PassageFeedback")
+	_show_feedback(world, canvas, world_rect, hero_rects, "PASSAGE OPEN · 10 / 10", "PassageFeedback")
+
+
+static func bedrock_hit(world: Node2D, point: Vector2, hero_rects: Array[Rect2]) -> void:
+	AudioDirector.play_mining("bedrock", false, true, false)
+	var contact := Rect2(point - Vector2.ONE * 8.0, Vector2.ONE * 16.0)
+	_show_feedback(world, world.get_global_transform_with_canvas(), contact, hero_rects, "Unbreakable rock", "BedrockFeedback")
+
+
+static func clear_bedrock_feedback(world: Node2D) -> void:
+	var label: Label = world.get_node_or_null("BedrockFeedback")
+	if label == null:
+		return
+	var fade: Tween = label.get_meta("fade")
+	if fade.is_valid():
+		fade.kill()
+	label.hide()
+
+
+static func _show_feedback(world: Node2D, canvas: Transform2D, world_rect: Rect2, hero_rects: Array[Rect2], text: String, label_name: String) -> void:
+	present(world, canvas, world_rect, text, hero_rects, label_name)
+	var label: Label = world.get_node(label_name)
 	var previous: Tween = label.get_meta("fade") if label.has_meta("fade") else null
 	if previous != null and previous.is_valid(): previous.kill()
 	label.modulate.a = 1.0

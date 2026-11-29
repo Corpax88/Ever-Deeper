@@ -154,6 +154,7 @@ var active_context: = ""
 var wayfarer_position: Vector2=Vector2.ZERO
 var active: = false
 var external_mine_held: = false
+var bedrock_feedback_sent: = false
 var swing_active: = false
 var swing_elapsed: = 0.0
 var swing_duration: = 0.72
@@ -337,6 +338,8 @@ func set_active(enabled: bool, entering: bool = false) -> void :
 	else:
 		player.release_visual_cache()
 	external_mine_held = false
+	bedrock_feedback_sent = false
+	MiningTargetLabel.clear_bedrock_feedback(self)
 	if not enabled:
 		_reset_heat_streak()
 		_reset_mining_visual_phase()
@@ -982,9 +985,11 @@ func _set_context(next_context: String) -> void :
 
 func _update_mining(delta: float) -> void :
 	var held: = external_mine_held or Input.is_action_pressed("mine")
+	if not held:
+		bedrock_feedback_sent = false
 	_update_heat_streak(delta, held)
 	if not swing_active:
-		if held and not current_target_kind.is_empty():
+		if held and _has_swing_target():
 			_start_swing(true)
 			player.set_mining_visual(true, _mining_visual_progress())
 		else:
@@ -1001,13 +1006,19 @@ func _update_mining(delta: float) -> void :
 	if swing_elapsed >= swing_duration:
 		var overflow: = maxf(0.0, swing_elapsed - swing_duration)
 		swing_active = false
-		if held and not current_target_kind.is_empty():
+		if held and _has_swing_target():
 			_start_swing(true)
 			swing_elapsed = fposmod(overflow, maxf(0.001, swing_duration))
 			player.set_mining_visual(true, _mining_visual_progress())
 		else:
 			player.set_mining_visual(false)
 			_reset_mining_visual_phase()
+
+
+func _has_swing_target() -> bool:
+	return not current_target_kind.is_empty() and not (
+		bedrock_feedback_sent and current_target_kind == "terrain" and _terrain_is_bedrock(current_target_cell)
+	)
 
 
 func _start_swing(mining_held: bool = false) -> void :
@@ -1071,8 +1082,10 @@ func _hit_terrain(cell: Vector2i, companion: bool = false) -> bool:
 	if not _terrain_is_solid(cell):
 		return false
 	if _terrain_is_bedrock(cell):
-		AudioDirector.play_blocked()
-		message_changed.emit("ANCIENT BEDROCK · the world shell cannot be mined")
+		if not companion and not bedrock_feedback_sent:
+			bedrock_feedback_sent = true
+			MiningTargetLabel.bedrock_hit(self, _target_contact_point(), player.visual.feedback_screen_rects())
+			player.set_mining_visual(true, _mining_visual_progress(), 1.0)
 		return false
 	if not _has_deep_tool():
 		AudioDirector.play_blocked()
@@ -2812,13 +2825,11 @@ func _draw_target() -> void :
 	if current_target_kind == "terrain" and _terrain_is_solid(current_target_cell):
 		center = _cell_center(current_target_cell)
 		if _terrain_is_bedrock(current_target_cell):
-			color = Color("9ba19a")
-			label = "ANCIENT BEDROCK"
-			radius = 31.0
-		else:
-			var hits: = ceili(float(terrain_hp[_cell_index(current_target_cell)]) / maxf(1.0, float(_current_tool().power)))
-			label = "DEEPSTONE · %d HIT%s" % [hits, "" if hits == 1 else "S"] if _has_deep_tool() else "STARFORGE REQUIRED"
-			radius = 28.0
+			MiningTargetLabel.hide_for(self)
+			return
+		var hits: = ceili(float(terrain_hp[_cell_index(current_target_cell)]) / maxf(1.0, float(_current_tool().power)))
+		label = "DEEPSTONE · %d HIT%s" % [hits, "" if hits == 1 else "S"] if _has_deep_tool() else "STARFORGE REQUIRED"
+		radius = 28.0
 	elif current_target_kind == "rock" and _rock_is_exposed(current_target_rock):
 		var rock: = rocks[current_target_rock]
 		var type_data: Dictionary = Dictionary(GameData.data.ROCK_TYPES[String(rock.type)])

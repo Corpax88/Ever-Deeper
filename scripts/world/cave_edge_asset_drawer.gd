@@ -81,7 +81,8 @@ static func draw_bedrock_corner(
 	cell: Vector2i,
 	corner: int,
 	tile_size: float,
-	modulate: Color = Color.WHITE
+	modulate: Color = Color.WHITE,
+	compact_join: bool = false
 ) -> void :
 	_draw_corner(
 		canvas,
@@ -92,7 +93,7 @@ static func draw_bedrock_corner(
 		tile_size * 2.0,
 		tile_size * (18.0 / 48.0),
 		modulate,
-		false
+		compact_join
 	)
 
 
