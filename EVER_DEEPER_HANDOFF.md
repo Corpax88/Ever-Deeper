@@ -1,3 +1,5 @@
+[DEV15.71 · Håndmalt portrett i Skills](docs/skills-painted/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.70 · Delområdenavn under minikartet](docs/mine-subareas/HANDOFF.md) er publisert og verifisert.
 
 Current LIVE release: [LIVE1.0.5](docs/live-1-0-5/HANDOFF.md), published and verified5October2026. Promotes all approved DEV15.56 content; existing LIVE saves continue, DEV remains separate. Source858659174db5a359e4c461526b819e200de1e398, QA37239741887, artifact11317221752. Publicationfe352c8d3ee8c7cbb26cb3963f6a8a3e8ae4bde0/run37240619358; receipt11317322246 verifies26 public files and preserves all9DEV15.56/all9Worn. LIVE shares unchanged dev/index.wasm, dev/index.js and DEV audio worklets; redundant root index.wasm is intentionally omitted. Future publishers must retain this dependency and use26-file baselines. Prior LIVE1.0.4 rollback11317731276 is self-contained.

@@ -1,3 +1,5 @@
+[DEV15.71 · Håndmalt portrett i Skills](skills-painted/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.70 · Delområdenavn under minikartet](mine-subareas/HANDOFF.md) er publisert og verifisert.
 
 Current DEV release: [DEV15.61 blue roof signs](https://github.com/Corpax88/Ever-Deeper/blob/codex/blue-roof-signs-20261006/docs/blue-roof-signs/HANDOFF.md), published and verified 6 October 2026 at https://corpax88.github.io/Ever-Deeper/dev/. SELL/FORGE sit above roofs with blue steel serif lettering; DEV toggle moved to the clear top strip. Refresh → Continue, no reset.

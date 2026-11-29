@@ -2,6 +2,8 @@
 
 Mats har 29. november 2026 gitt stående godkjenning til å laste opp ferdige Ever-Deeper-endringer til prosjektets GitHub-repo og publisere på DEV etter de vanlige testene. Denne godkjenningen gjelder videre oppgaver i prosjektet. En DEV-publisering inkluderer endringsloggen på nettstedet. LIVE-utgivelser håndteres separat.
 
+[DEV15.71 · Håndmalt portrett i Skills](docs/skills-painted/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.70 · Delområdenavn under minikartet](docs/mine-subareas/HANDOFF.md) er publisert og verifisert.
 
 Current DEV release: [DEV15.61 blue roof signs](https://github.com/Corpax88/Ever-Deeper/blob/codex/blue-roof-signs-20261006/docs/blue-roof-signs/HANDOFF.md), published and verified 6 October 2026 at https://corpax88.github.io/Ever-Deeper/dev/. SELL/FORGE sit above roofs with blue steel serif lettering; DEV toggle moved to the clear top strip. Refresh → Continue, no reset.
