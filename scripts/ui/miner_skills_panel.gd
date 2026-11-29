@@ -48,8 +48,8 @@ func _ready() -> void:
 	add_child(root)
 	backdrop = _image(root, "mine-backdrop-v1.png")
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	portrait = _image(root, "miner-mole-portrait-v1.png")
-	portrait.texture = _atlas("miner-mole-portrait-v1.png", Rect2(175, 8, 943, 1230))
+	portrait = _image(root, "")
+	portrait.texture = _atlas("miner-mole-portrait-painted-v2.png", Rect2(149, 0, 950, 1254))
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	location_plate = _frame(root, false)
 	var location_icon: TextureRect = _image(location_plate, "icons/location.svg")
