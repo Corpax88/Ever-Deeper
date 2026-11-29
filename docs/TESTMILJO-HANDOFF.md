@@ -1,3 +1,5 @@
+[DEV15.70 · Delområdenavn under minikartet](mine-subareas/HANDOFF.md) er publisert og verifisert.
+
 Current DEV release: [DEV15.61 blue roof signs](https://github.com/Corpax88/Ever-Deeper/blob/codex/blue-roof-signs-20261006/docs/blue-roof-signs/HANDOFF.md), published and verified 6 October 2026 at https://corpax88.github.io/Ever-Deeper/dev/. SELL/FORGE sit above roofs with blue steel serif lettering; DEV toggle moved to the clear top strip. Refresh → Continue, no reset.
 
 Canonical source0016ba09ad62c33c6f076c4c4f05200262ee99c2, branch codex/blue-roof-signs-20261006. QA37382590475 passed41checks at each actual667×375/844×390/932×430, retained input and ordinary Apple WebKit startup/save. Nine affected-state images inspected by author; no independent critic or physical-iPhone/FPS claim. Six artifact ZIP digests verified, production11376221880 matches local candidate.
