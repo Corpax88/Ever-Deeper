@@ -1,0 +1,81 @@
+name: Publish reviewed Ever-Deeper DEV15.76
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/dig-together-release/accepted.json']
+permissions: {contents: read, actions: read}
+concurrency: {group: pages-ever-deeper, cancel-in-progress: false}
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/dig-together-release
+            .github/visual-guidance
+      - uses: actions/checkout@v4
+        with:
+          ref: 558fb2dc90d273f56f39f1f246e34e2d94c350a3
+          path: reviewed
+          persist-credentials: false
+      - name: Install Godot 4.7.2
+        run: |
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Reproduce reviewed distribution
+        working-directory: reviewed
+        run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          for name in index.html index.js index.wasm index.pck index.png index.icon.png index.apple-touch-icon.png index.audio.worklet.js index.audio.position.worklet.js; do
+            curl -fsSL --retry 2 "https://corpax88.github.io/Ever-Deeper/dev/$name" -o "$RUNNER_TEMP/base/$name"
+          done
+          python3 .github/dig-together/package.py "$RUNNER_TEMP/base/index.pck" "$RUNNER_TEMP/candidate"
+      - name: Verify evidence, immutable artifacts and all previous public bytes
+        run: python3 .github/dig-together-release/publish.py prepare "$RUNNER_TEMP/publication" "$RUNNER_TEMP/candidate"
+        env: {GH_TOKEN: '${{ github.token }}'}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dig-together-dev-rollback
+          path: '${{ runner.temp }}/publication/rollback-dev'
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dig-together-staging-receipt
+          path: '${{ runner.temp }}/publication/staging-receipt.json'
+          retention-days: 30
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: '${{ runner.temp }}/publication/site'}
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment:
+      name: github-pages
+      url: '${{ steps.deployment.outputs.page_url }}'
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/dig-together-release
+            .github/visual-guidance
+      - run: python3 .github/dig-together-release/publish.py verify "$RUNNER_TEMP/verified"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dig-together-publication-receipt
+          path: '${{ runner.temp }}/verified/publication-receipt.json'
+          retention-days: 30
