@@ -636,8 +636,12 @@ func _update_earthshaker_return(delta: float) -> void:
 	_move(delta)
 	action="walk" if moving else "idle"
 
+func dig_together_in_progress() -> bool:
+	return _earthshaker_busy() or (mode == "dig" and not assist_action)
+
+
 func shake_nearby() -> bool:
-	if not Skills.has_skill("shake") or shake_cooldown>0.0 or _earthshaker_busy(): return false
+	if not Skills.has_skill("shake") or shake_cooldown>0.0 or dig_together_in_progress(): return false
 	var best: Vector2=Vector2(INF,INF)
 	var distance: float=INF
 	for y in range(-3,4):

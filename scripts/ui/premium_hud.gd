@@ -39,6 +39,9 @@ const IPHONE_ACTION_GAP: = 18.0
 var progression_goal_panel: Control
 var _progression_guide: RefCounted = ProgressionGuideScript.new()
 var _progression_row_count: = 0
+var dig_together_rect := Rect2()
+var _show_dig_together := false
+var _dig_together_beside_laser := false
 var _minimap_layout_rect: = Rect2()
 var _onboarding_layout_rect: = Rect2()
 
@@ -137,6 +140,14 @@ func set_context_uses_mine_slot(enabled: bool) -> void:
 	if _context_uses_mine_slot == enabled:
 		return
 	_context_uses_mine_slot = enabled
+	_apply_platform_safe_area()
+
+
+func set_dig_together_layout(shown: bool, beside_laser: bool) -> void:
+	if _show_dig_together == shown and _dig_together_beside_laser == beside_laser:
+		return
+	_show_dig_together = shown
+	_dig_together_beside_laser = beside_laser
 	_apply_platform_safe_area()
 
 
@@ -304,6 +315,7 @@ func _apply_responsive_layout(viewport_size: Vector2, native_insets: Vector4) ->
 	objective_title.add_theme_font_size_override("font_size", 22 if bool(metrics.iphone) else 9)
 	objective_detail.add_theme_font_size_override("font_size", 20 if bool(metrics.iphone) else 8)
 	status_label.add_theme_font_size_override("font_size", 20 if bool(metrics.iphone) else 8)
+	dig_together_rect = Rect2(metrics.dig_together)
 	_minimap_layout_rect = Rect2(metrics.minimap)
 	minimap_layout_changed.emit(_minimap_layout_rect)
 	_onboarding_layout_rect = Rect2(metrics.onboarding)
@@ -364,6 +376,13 @@ func _layout_metrics(viewport_size: Vector2, native_insets: Vector4) -> Dictiona
 		context_rect.position.x = mine_rect.end.x - context_size.x
 		bag_rect.position.x = context_rect.position.x - action_gap - bag_size
 		bag_count_rect.position = bag_rect.end - badge_size + Vector2(4, 3)
+	var skill_size := 96.0 if iphone else 56.0
+	var skill_x := mine_rect.get_center().x - skill_size * 0.5
+	if _dig_together_beside_laser or not iphone:
+		skill_x = mine_rect.position.x - action_gap - skill_size
+		if not iphone and _show_dig_together:
+			context_rect.position = Vector2(bag_rect.position.x - action_gap - context_size.x, bag_rect.position.y)
+	var skill_rect := Rect2(skill_x, mine_rect.position.y - skill_size - 12.0, skill_size, skill_size)
 	var goal_width: = (400.0 if wide else 340.0) if iphone else 286.0
 	var goal_rows: int = ceili(float(_progression_row_count) / 2.0) if _progression_row_count > 1 else _progression_row_count
 	# Reserve the next-action line even when costs are present; otherwise the
@@ -372,6 +391,9 @@ func _layout_metrics(viewport_size: Vector2, native_insets: Vector4) -> Dictiona
 	# Keep the quest in the right-hand sightline, above the action controls.
 	var goal_top: = maxf(top + top_button_size + gap, minf((viewport_size.y - goal_height) * 0.5, minf(mine_rect.position.y, context_rect.position.y) - goal_height - 12.0))
 	var progression_rect: = Rect2(viewport_size.x - right - goal_width, goal_top, goal_width, goal_height)
+	if _show_dig_together and progression_rect.grow(8.0).intersects(skill_rect):
+		progression_rect.position.y = skill_rect.position.y - goal_height - 12.0
+
 	var minimap_size: = Vector2(188, 96) if iphone else Vector2(184, 106)
 	# The map stays in the top-right corner, independently of the quest.
 	var minimap_rect: = Rect2(viewport_size.x - right - minimap_size.x, top, minimap_size.x, minimap_size.y)
@@ -393,6 +415,7 @@ func _layout_metrics(viewport_size: Vector2, native_insets: Vector4) -> Dictiona
 		"companion": companion_rect,
 		"gold": gold_rect,
 		"mine": mine_rect,
+		"dig_together": skill_rect,
 		"bag": bag_rect,
 		"bag_count": bag_count_rect,
 		"objective": objective_rect,

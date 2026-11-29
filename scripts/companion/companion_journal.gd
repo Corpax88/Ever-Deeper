@@ -265,7 +265,10 @@ func _together() -> void:
 		b.name="Command_"+skill_id
 		b.custom_minimum_size=Vector2(391,96)
 		b.disabled=not owned
-		if skill_id=="shake": b.tooltip_text="I spin through up to 7 tiles in one burst, then run back to you."
+		if skill_id=="shake":
+			b.icon = Skills.DIG_TOGETHER_ICON
+			b.add_theme_constant_override("icon_max_width", 60)
+			b.tooltip_text="I spin through up to 7 tiles in one burst, then run back to you."
 
 func _how() -> void:
 	var help_scroll=preload("res://scripts/ui/touch_scroll_container.gd").new()
@@ -277,7 +280,7 @@ func _how() -> void:
 	help_scroll.add_child(paragraphs)
 	var lines=[
 		["1. Your shadow with little paws", "I follow and light nearby tunnels automatically. Loose ore goes straight into your backpack."],
-		["2. Your work is my cue", "Mine a wall and I use Earthshaker and Teamwork when ready. Explore and I sniff out ore and point the way deeper."],
+		["2. Your work is my cue", "Mine a wall and I use Dig Together and Teamwork when ready. Tap the icon above Mine to send me yourself. Explore and I sniff out ore and point the way deeper."],
 		["3. Learn it once. Feel it every trip.", "Learned skills help automatically. I stay close, finish fetching and return when you move on. Mining earns paw points."],
 		["4. A little nudge, if you want", "Tap a spot or use Together for an optional command. Tunnel Home waits for your choice; I never take you away mid-dig."]]
 	for i in lines.size():
@@ -297,7 +300,7 @@ func _skills() -> void:
 		var stack=VBoxContainer.new();stack.add_theme_constant_override("separation",6);card.add_child(stack)
 		var skill_id: String=skill.id
 		var owned: bool=Skills.has_skill(skill_id)
-		var passive: bool=skill_id!="homeward"
+		var passive: bool=skill_id not in ["homeward","shake"]
 		_label(stack,String(skill.name)+("   ·   Always helping" if owned and passive else "   ·   Command ready" if owned else ""),21,true)
 		var detail=_label(stack,String(skill.detail),30);detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.custom_minimum_size.x=725
 		if owned: continue
@@ -308,6 +311,15 @@ func _skills() -> void:
 		var why: String="Learn "+_skill_name(prereq)+" first" if locked else "Need %d gold · %d paw points" % [maxi(0,int(skill.gold)-RunState.gold),maxi(0,int(skill.bond)-Skills.bond())] if not enough else "Ready to learn"
 		var row=HBoxContainer.new();stack.add_child(row)
 		var label=_label(row,price+"\n"+why,16);label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		if skill_id == "shake":
+			var preview := TextureRect.new()
+			preview.name = "DigTogetherPreview"
+			preview.texture = Skills.DIG_TOGETHER_ICON
+			preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			preview.custom_minimum_size = Vector2(96, 96)
+			preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(preview)
 		var learn=_button(row,"Learn",func(): _learn(skill_id));learn.name="Learn_"+skill_id;learn.custom_minimum_size.x=135;learn.disabled=locked or not enough
 
 func _skill_name(id: String) -> String:
@@ -318,7 +330,7 @@ func _skill_name(id: String) -> String:
 func _learn(id: String) -> void:
 	var offset: int=scroll.scroll_vertical if scroll!=null else 0
 	if Skills.learn(id):
-		response=_skill_name(id)+" learned! "+("Choose home in Together." if id=="homeward" else "Already helping you.")
+		response=_skill_name(id)+" learned! "+("Use its icon above Mine." if id=="shake" else "Choose home in Together." if id=="homeward" else "Already helping you.")
 		AudioDirector.play_economy("upgrade")
 		var mole: MoleCompanion=owner_ui.active_mole()
 		if mole!=null: mole.pet()
@@ -356,6 +368,6 @@ func _update_live() -> void:
 			if Skills.has_skill("shake"): status.text+="  ·  "+("Auto dig ready" if mole.shake_cooldown<=0.0 else "Auto dig · %ds" % ceili(mole.shake_cooldown))
 		var shake_button=body.find_child("Command_shake",true,false)
 		if shake_button!=null and Skills.has_skill("shake"):
-			shake_button.disabled=mole.shake_cooldown>0.0
+			shake_button.disabled=mole.shake_cooldown>0.0 or mole.dig_together_in_progress()
 			shake_button.text="Dig together" if mole.shake_cooldown<=0.0 else "Resting paws · %ds" % ceili(mole.shake_cooldown)
 	notice.text=response if not response.is_empty() else "10 paw skills · swipe up to explore." if tab=="skills" else "Tap your buddy to play · mine for paw points."

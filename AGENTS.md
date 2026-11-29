@@ -1,3 +1,5 @@
+Current candidate: [DEV15.76 · Dig Together shortcut](docs/dig-together/HANDOFF.md).
+
 # Fast DEV-rutine
 
 Mats har 29. november 2026 gitt stående godkjenning til å laste opp ferdige Ever-Deeper-endringer til prosjektets GitHub-repo og publisere på DEV etter de vanlige testene. Denne godkjenningen gjelder videre oppgaver i prosjektet. En DEV-publisering inkluderer endringsloggen på nettstedet. LIVE-utgivelser håndteres separat.

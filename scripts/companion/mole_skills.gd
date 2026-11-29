@@ -1,6 +1,8 @@
 class_name MoleSkills
 extends RefCounted
 
+const DIG_TOGETHER_ICON = preload("res://assets/companion/dig-together.png")
+
 const SKILLS: Array[Dictionary] = [
 	{"id":"lantern","name":"Little Lantern","detail":"A warm helmet beam lights the tunnel beside you.","gold":0,"bond":0,"requires":""},
 	{"id":"fetch","name":"Fetch","detail":"Automatically collects nearby loose ore into your backpack and stays close as you move. Mines nearby rock and ore automatically using your tool unlocks. Tap to steer. Tasty worms grant 20 seconds of hero-speed digging.","gold":0,"bond":0,"requires":""},
@@ -8,7 +10,7 @@ const SKILLS: Array[Dictionary] = [
 	{"id":"big_paws","name":"Big Paws","detail":"Scoops up a whole nearby cluster with more than triple the pickup reach. Works automatically.","gold":60,"bond":10,"requires":"fetch"},
 	{"id":"ore_nose","name":"Ore Nose","detail":"Sniffs for exposed ore every 10 seconds while exploring and lights a reachable vein nearby. Returns to help when you start mining.","gold":90,"bond":15,"requires":"big_paws"},
 	{"id":"long_beam","name":"Long Beam","detail":"Twice the helmet-light reach, so you can see farther down the tunnel. Always on after learning.","gold":75,"bond":12,"requires":"lantern"},
-	{"id":"shake","name":"Earthshaker","detail":"Hold Mine at an ordinary wall. The mole spins forward, drilling through up to 7 tiles in one burst, then runs back. Recharges in 8 seconds. Stops at bedrock and sealed gates.","gold":140,"bond":25,"requires":"big_paws"},
+	{"id":"shake","name":"Dig Together","detail":"Tap its icon above Mine. Your mole drills up to 7 tiles in a line, then runs back. Recharges in 8 seconds. Holding Mine at a wall also works.","gold":140,"bond":25,"requires":"big_paws"},
 	{"id":"teamwork","name":"Teamwork","detail":"Automatically helps with one ordinary wall cell every 2.5 seconds between Earthshaker uses. Stops digging when you do.","gold":210,"bond":35,"requires":"shake"},
 	{"id":"echo","name":"Echo Scout","detail":"Automatically points the way deeper as you explore new ground. The hint lasts 20 seconds without interrupting your movement or mining.","gold":170,"bond":25,"requires":"long_beam"},
 	{"id":"homeward","name":"Tunnel Home","detail":"Choose when to go home; your mole handles the tunnel and brings your attached relic. Your dig site is saved. Ready when the Deepheart is restored; elsewhere, leads toward the exit.","gold":240,"bond":40,"requires":"echo"},
@@ -51,7 +53,7 @@ static func config(selected: String = "mole:fetch") -> Dictionary:
 		var labels: Dictionary = {"fetch":"Recall companion","ore_nose":"Scout ore","shake":"Dig together","echo":"Find passage","homeward":"Tunnel Home" if RunState.current_scene == "endless" else "Lead me home"}
 		items.append({
 			"id":"mole:"+id,"title":skill.name,"description":skill.detail,
-			"texture":"res://assets/companion/mole.png","current":owned,"state_label":"Learned" if owned else "Locked" if locked else "Ready" if ready else "Keep exploring",
+			"texture":DIG_TOGETHER_ICON.resource_path if id == "shake" else "res://assets/companion/mole.png","current":owned,"state_label":"Learned" if owned else "Locked" if locked else "Ready" if ready else "Keep exploring",
 			"locked":locked,"locked_reason":"Learn %s first" % String(skill.requires).replace("_"," ").capitalize(),
 			"affordable":owned or ready,"action_enabled":usable if owned else ready,
 			"action_label":String(labels.get(id,"Learned")) if owned else "Learn skill",

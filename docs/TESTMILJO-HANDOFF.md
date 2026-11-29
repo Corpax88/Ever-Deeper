@@ -1,3 +1,5 @@
+Current candidate: [DEV15.76 · Dig Together shortcut](dig-together/HANDOFF.md).
+
 ## Delområdenavn under minikartet – 29. november 2026
 
 Kandidat `9c0b9b6` på lokal gren `codex/mine-subareas-minimap-20261129`, fra DEV15.69-kilde `086c66c`. Verdensskilt og tilhørende gulvmarkører er fjernet. Nærmeste delområdenavn innenfor den eksisterende visningsradiusen følger spilleren under minikartet på dyp 1.
