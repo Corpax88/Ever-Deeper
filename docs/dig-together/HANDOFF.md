@@ -1,0 +1,11 @@
+# DEV15.76 · Dig Together-snarvei
+
+Dig Together har ett håndmalt ikon. Se det ved Learn under Paw skills, og trykk på samme ikon over MINE i gruva etter at evnen er lært. Ikonet viser ladetid. Med aktiv laser i The Deep ligger det ved siden av laserknappen. Automatisk aktivering ved å holde MINE bruker fremdeles den eksisterende gravingen.
+
+- [Spill DEV15.76](https://corpax88.github.io/Ever-Deeper/dev/?v=15.76) og velg Continue. Lagrede evner leses med den eksisterende nøkkelen `shake`.
+- Kilde `558fb2dc90d273f56f39f1f246e34e2d94c350a3` på `codex/dig-together-20261129`. Bruk denne grenen som grunnlag for videre spillarbeid. Main bærer publiseringen. PCK SHA-256 `90f3c2d6fd50db06b51f2ceda1681a54d83f816a4c7959426eb2bab635b1162a`.
+- [Mac QA](https://github.com/Corpax88/Ever-Deeper/actions/runs/46281374649), artefakt `15318845201`. Fem bilder per 667×375, 844×390 og 932×430 og 20 kontroller per størrelse. WebKit 26.5 besto oppstart og ny lagring. Linux/Godot 4.7.2 med Xorg og Mesa llvmpipe bekreftet samme pakkebytes, 60 snarveiskontroller og 266 kontroller for gravingen i fire retninger. En egen 667×375-kjøring holdt tomaterialmålet for Starforge stabilt under opptak og bekreftet klaring. Fysisk iPhone gjenstår.
+- Input-suiten besto. De gamle layout- og touch-suitene stopper på samme ikonstørrelseskrav og hardkodede DEV15.11-krav som i DEV15.75. Statiske referansehasher for eldre kunst feiler også på beskyttede filer som denne endringen ikke berørte.
+- [Publisering](https://github.com/Corpax88/Ever-Deeper/actions/runs/46281919288) og [kvittering](../../.github/dig-together-release/publication-receipt.json), artefakt `15318582228`. Alle 26 offentlige filhasher er verifisert. LIVE og Worn er byteidentiske med DEV15.75-publikasjonen.
+- Gjenta bare ved behov. Pakkekommando og verktøy finnes [på kildegrenen](https://github.com/Corpax88/Ever-Deeper/blob/codex/dig-together-20261129/docs/dig-together/HANDOFF.md).
+- [Endringsloggen](https://ever-deeper-game.corpax88.chatgpt.site/patch-notes.html#dig-together-shortcut) er publisert. Nettstedskilde `a3cc14033e61432944bc50a7d65d03b9d8507e8f`, versjon 25, utrulling `appgdep_6b0c4dfbebe081918801c7f7f31c6f00`. Alle 97 eldre oppføringer er bevart. Oppføringen og statusen er også verifisert på de tre publiserte sidene.

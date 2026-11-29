@@ -1,3 +1,5 @@
+[DEV15.76 · Dig Together-snarvei](docs/dig-together/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.73 · Flytende kammerskilt fjernet](docs/mine-chamber-signs/HANDOFF.md) er publisert og verifisert.
 
 Current verified release: [Hero polish DEV15.50](docs/hero-polish/HANDOFF.md). Runtime6ceef595; Mac37066008459; publication37066999206/receipt11253066201 verifies27 public hashes. Eight native pickaxes: two-handed swing, fitted sleeves, matte cloth, grounded cadence. Critic8/10 for pose/fit/appearance; not a physical iPhone/FPS claim. No pending jobs/approvals; permanent GitHub/DEV authorization persists. Never rebuild historical main.

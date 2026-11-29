@@ -2,6 +2,8 @@
 
 Mats har 29. november 2026 gitt stående godkjenning til å laste opp ferdige Ever-Deeper-endringer til prosjektets GitHub-repo og publisere på DEV etter de vanlige testene. Denne godkjenningen gjelder videre oppgaver i prosjektet. En DEV-publisering inkluderer endringsloggen på nettstedet. LIVE-utgivelser håndteres separat.
 
+[DEV15.76 · Dig Together-snarvei](docs/dig-together/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.75 · Raskere Dig Together](docs/earthshaker-dash/HANDOFF.md) er publisert og verifisert.
 
 [DEV15.74 · Dig Together](docs/earthshaker-tunnel/HANDOFF.md) er publisert og verifisert.
