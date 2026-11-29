@@ -1,3 +1,7 @@
+## DEV15.75 · Raskere Dig Together
+
+[Overlevering](earthshaker-dash/HANDOFF.md) har kilde, pakkehash, Mac-bilder, WebKit og lokale spilltester. Bruk Godot 4.7.2 og DEV15.74 som grunnpakke.
+
 ## DEV15.74 · Dig Together
 
 [Overlevering](earthshaker-tunnel/HANDOFF.md) har kilde, pakkehash, Mac-bilder, WebKit og lokale spilltester. Bruk Godot 4.7.2 og DEV15.73 som grunnpakke.
