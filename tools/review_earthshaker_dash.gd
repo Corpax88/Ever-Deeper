@@ -144,6 +144,8 @@ func run() -> void:
 		quit(1)
 		return
 	world = game.mine_world
+	# Rendering awaits frames. Only the test's fixed physics ticks may drive mining.
+	world.set_process(false)
 	world.player.set_physics_process(false)
 	mole = world.get_node("MoleCompanion")
 	mole.set_physics_process(false)

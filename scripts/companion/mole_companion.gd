@@ -608,7 +608,7 @@ func _draw_earthshaker_effect() -> void:
 	for index in range(21):
 		var progress := float(index)/20.0
 		var offset := sin(roll+progress*TAU*1.2)*lerpf(8.0,23.0,progress)
-		spiral.append(Vector2(47.0-progress*118.0,offset))
+		spiral.append(Vector2(53.0-progress*124.0,offset))
 	earthshaker_fx.draw_polyline(spiral,Color(0.56,0.27,0.10,0.65),4.0,true)
 	earthshaker_fx.draw_polyline(spiral,Color(1.0,0.74,0.32,0.96),1.7,true)
 	for index in range(5):
@@ -620,7 +620,7 @@ func _draw_earthshaker_effect() -> void:
 	var reach := PackedVector2Array()
 	var uv := PackedVector2Array()
 	for point: Vector2 in EARTHSHAKER_PAW:
-		reach.append(Vector2(15.0+(point.x-950.0)*0.53,sin(roll)*11.0+(point.y-400.0)*0.38))
+		reach.append(Vector2(17.0+(point.x-950.0)*0.57,sin(roll)*12.0+(point.y-400.0)*0.42))
 		uv.append(point/SHAKE.get_size())
 	earthshaker_fx.draw_polygon(reach,PackedColorArray([Color.WHITE]),uv,SHAKE)
 
@@ -682,7 +682,7 @@ func _draw_pose() -> void:
 		sprite.offset=Vector2.ZERO
 		sprite.position=Vector2(0,EARTHSHAKER_BODY_HEIGHT)+facing*4.0
 		sprite.rotation=facing.angle()+sin(roll)*0.12
-		sprite.scale=Vector2(1.13,0.18+0.82*absf(cos(roll)))*(74.0/256.0)
+		sprite.scale=Vector2(1.19,0.36+0.64*absf(cos(roll)))*(74.0/256.0)
 		sprite.flip_v=cos(roll)<0.0
 		lamp.position=sprite.position+facing*23.0
 		lamp.set_direction(facing)
