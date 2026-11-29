@@ -105,7 +105,7 @@ func _process(_delta: float) -> void:
 		if next_text.is_empty():
 			next_text=active.status_text()
 			if next_text == "Right beside you": next_text=""
-		if Skills.has_skill("shake") and active.shake_cooldown>0.0:
+		if Skills.has_skill("shake") and active.mode!="earthshaker" and active.shake_cooldown>0.0:
 			next_text+=("\n" if not next_text.is_empty() else "")+"Auto dig · %ds" % ceili(active.shake_cooldown)
 		if activity.text!=next_text: activity.text=next_text
 

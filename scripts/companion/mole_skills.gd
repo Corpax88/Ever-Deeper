@@ -8,7 +8,7 @@ const SKILLS: Array[Dictionary] = [
 	{"id":"big_paws","name":"Big Paws","detail":"Scoops up a whole nearby cluster with more than triple the pickup reach. Works automatically.","gold":60,"bond":10,"requires":"fetch"},
 	{"id":"ore_nose","name":"Ore Nose","detail":"Sniffs for exposed ore every 10 seconds while exploring and lights a reachable vein nearby. Returns to help when you start mining.","gold":90,"bond":15,"requires":"big_paws"},
 	{"id":"long_beam","name":"Long Beam","detail":"Twice the helmet-light reach, so you can see farther down the tunnel. Always on after learning.","gold":75,"bond":12,"requires":"lantern"},
-	{"id":"shake","name":"Earthshaker","detail":"Automatically helps at the wall you are mining: one shake opens up to 2×2 ordinary cells. 8 second recharge. Respects sealed gates and bedrock.","gold":140,"bond":25,"requires":"big_paws"},
+	{"id":"shake","name":"Earthshaker","detail":"Hold Mine at an ordinary wall. The mole digs up to 7 tiles straight ahead, one at a time, then runs back. Recharges in 8 seconds. Stops at bedrock and sealed gates.","gold":140,"bond":25,"requires":"big_paws"},
 	{"id":"teamwork","name":"Teamwork","detail":"Automatically helps with one ordinary wall cell every 2.5 seconds between Earthshaker uses. Stops digging when you do.","gold":210,"bond":35,"requires":"shake"},
 	{"id":"echo","name":"Echo Scout","detail":"Automatically points the way deeper as you explore new ground. The hint lasts 20 seconds without interrupting your movement or mining.","gold":170,"bond":25,"requires":"long_beam"},
 	{"id":"homeward","name":"Tunnel Home","detail":"Choose when to go home; your mole handles the tunnel and brings your attached relic. Your dig site is saved. Ready when the Deepheart is restored; elsewhere, leads toward the exit.","gold":240,"bond":40,"requires":"echo"},
@@ -48,7 +48,7 @@ static func config(selected: String = "mole:fetch") -> Dictionary:
 		var locked: bool = not String(skill.requires).is_empty() and not has_skill(String(skill.requires))
 		var ready: bool = not locked and RunState.gold >= int(skill.gold) and bond() >= int(skill.bond)
 		var usable: bool = id in ["fetch","ore_nose","shake","echo","homeward"]
-		var labels: Dictionary = {"fetch":"Recall companion","ore_nose":"Scout ore","shake":"Shake nearby wall","echo":"Find passage","homeward":"Tunnel Home" if RunState.current_scene == "endless" else "Lead me home"}
+		var labels: Dictionary = {"fetch":"Recall companion","ore_nose":"Scout ore","shake":"Dig together","echo":"Find passage","homeward":"Tunnel Home" if RunState.current_scene == "endless" else "Lead me home"}
 		items.append({
 			"id":"mole:"+id,"title":skill.name,"description":skill.detail,
 			"texture":"res://assets/companion/mole.png","current":owned,"state_label":"Learned" if owned else "Locked" if locked else "Ready" if ready else "Keep exploring",
