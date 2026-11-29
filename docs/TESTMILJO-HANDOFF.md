@@ -1,3 +1,7 @@
+## DEV15.73 · Kammernavn og belønningsstatus
+
+[Gjeldende overlevering](mine-chamber-signs/HANDOFF.md) har kilde, pakkehash, Mac/WebKit, Linux-regresjon, publiseringskvittering og rollback. Alle 68 kamre i de fire gruvene er dekket. Gjenta med Godot 4.7.2 og DEV15.72 som grunnpakke.
+
 [DEV15.72 · Tydeligere fast fjell i gruvene](bedrock-readability/HANDOFF.md) er publisert og verifisert.
 
 [DEV15.71 · Håndmalt portrett i Skills](skills-painted/HANDOFF.md) er publisert og verifisert.
