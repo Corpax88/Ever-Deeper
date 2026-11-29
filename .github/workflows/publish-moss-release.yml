@@ -1,4 +1,4 @@
-name: Publish reviewed Ever-Deeper DEV15.70
+name: Publish reviewed Ever-Deeper DEV15.71
 on:
   workflow_dispatch:
   push:
@@ -20,7 +20,7 @@ jobs:
             .github/visual-guidance
       - uses: actions/checkout@v4
         with:
-          ref: 180b1e7039a8ad07378c7d1c7e00a4a513b396ff
+          ref: 107959af72dd2f89cd1b70baa18f17480cf74b0f
           path: reviewed
           persist-credentials: false
       - name: Reproduce reviewed distribution
@@ -30,7 +30,9 @@ jobs:
           for name in index.html index.js index.wasm index.pck index.png index.icon.png index.apple-touch-icon.png index.audio.worklet.js index.audio.position.worklet.js; do
             curl -fsSL --retry 2 "https://corpax88.github.io/Ever-Deeper/dev/$name" -o "$RUNNER_TEMP/base/$name"
           done
-          python3 .github/mine-subareas/package.py "$RUNNER_TEMP/base/index.pck" "$RUNNER_TEMP/candidate"
+          curl -fsSL --retry 2 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_macos.universal.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          python3 .github/skills-painted/package.py "$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" "$RUNNER_TEMP/base/index.pck" "$RUNNER_TEMP/candidate"
       - name: Verify evidence, immutable artifacts and all previous public bytes
         run: python3 .github/moss-release/publish.py prepare "$RUNNER_TEMP/publication" "$RUNNER_TEMP/candidate"
         env: {GH_TOKEN: '${{ github.token }}'}
