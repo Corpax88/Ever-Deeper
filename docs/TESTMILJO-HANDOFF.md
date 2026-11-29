@@ -1,3 +1,7 @@
+## DEV15.74 · Dig Together
+
+[Overlevering](earthshaker-tunnel/HANDOFF.md) har kilde, pakkehash, Mac-bilder, WebKit og lokale spilltester. Bruk Godot 4.7.2 og DEV15.73 som grunnpakke.
+
 ## DEV15.73 · Kammernavn og belønningsstatus
 
 [Gjeldende overlevering](mine-chamber-signs/HANDOFF.md) har kilde, pakkehash, Mac/WebKit, Linux-regresjon, publiseringskvittering og rollback. Alle 68 kamre i de fire gruvene er dekket. Gjenta med Godot 4.7.2 og DEV15.72 som grunnpakke.
