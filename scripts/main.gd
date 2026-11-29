@@ -1728,10 +1728,12 @@ func _update_minimap(for_expanded_map: bool = false) -> void :
 		return
 	var world_size: Vector2 = Vector2(surface_world._world_size())
 	var location_name: String = "SURFACE"
+	var subarea_name: String = ""
 	match phase:
 		"mine":
 			world_size = Vector2(mine_world.world_size)
 			location_name = _mine_name(current_mine_id)
+			subarea_name = mine_world.subarea_name_at(active_player.global_position)
 		"depth":
 			world_size = Vector2(depth_world.world_size)
 			location_name = _depth_name(current_mine_id)
@@ -1767,7 +1769,8 @@ func _update_minimap(for_expanded_map: bool = false) -> void :
 		Rect2(Vector2.ZERO, world_size),
 		view_rect,
 		objective_position,
-		has_objective
+		has_objective,
+		subarea_name
 	)
 
 

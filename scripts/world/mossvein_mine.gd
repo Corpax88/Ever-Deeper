@@ -1,4 +1,5 @@
 extends Node2D
+const SUBAREA_NAME_RADIUS: = 570.0
 const ResourceScale = preload("res://scripts/world/resource_scale.gd")
 const MiningTargetLabel = preload("res://scripts/ui/mining_target_label.gd")
 
@@ -72,8 +73,7 @@ const MINE_ASSETS: = {
 		"impact": "res://assets/world-life/moonglass-impact.png", "style": "moonglass",
 		"pocket": "res://assets/moonglass/crystal-pocket.png",
 		"cache": "res://assets/moonglass/buried-cache.png",
-		"shrine": "res://assets/moonglass/mining-rush-shrine.png",
-		"route_marker": "res://assets/moonglass/route-marker.png"
+		"shrine": "res://assets/moonglass/mining-rush-shrine.png"
 	},
 	"emberMine": {
 		"floor": "res://assets/emberdeep/floor.png", "wall": "res://assets/emberdeep/cave-edge-loop-v1.png",
@@ -84,8 +84,7 @@ const MINE_ASSETS: = {
 		"impact": "res://assets/world-life/emberdeep-impact.png", "style": "emberdeep",
 		"pocket": "res://assets/emberdeep/crystal-pocket.png",
 		"cache": "res://assets/emberdeep/buried-cache.png",
-		"shrine": "res://assets/emberdeep/mining-rush-shrine.png",
-		"route_marker": "res://assets/emberdeep/route-marker.png"
+		"shrine": "res://assets/emberdeep/mining-rush-shrine.png"
 	},
 	"starMine": {
 		"floor": "res://assets/starfall/floor.png", "wall": "res://assets/starfall/cave-edge-loop-v1.png",
@@ -96,8 +95,7 @@ const MINE_ASSETS: = {
 		"impact": "res://assets/world-life/starfall-impact.png", "style": "starfall",
 		"pocket": "res://assets/starfall/crystal-pocket.png",
 		"cache": "res://assets/starfall/buried-cache.png",
-		"shrine": "res://assets/starfall/mining-rush-shrine.png",
-		"route_marker": "res://assets/starfall/route-marker.png"
+		"shrine": "res://assets/starfall/mining-rush-shrine.png"
 	}
 }
 const RESOURCE_ASSETS: = {
@@ -155,7 +153,6 @@ var depth_shaft_texture: Texture2D
 var pocket_texture: Texture2D
 var cache_texture: Texture2D
 var shrine_texture: Texture2D
-var route_marker_texture: Texture2D
 var world_size: = Vector2.ZERO
 var cols: = 0
 var rows: = 0
@@ -280,7 +277,6 @@ func _configure_mine(next_mine_id: String) -> void :
 	pocket_texture = _texture(String(mine_assets.pocket))
 	cache_texture = _texture(String(mine_assets.cache))
 	shrine_texture = _texture(String(mine_assets.shrine))
-	route_marker_texture = _texture(String(mine_assets.route_marker)) if mine_assets.has("route_marker") else null
 	world_size = Vector2(float(mine.width), float(mine.height))
 	cols = ceili(world_size.x / TILE_SIZE)
 	rows = ceili(world_size.y / TILE_SIZE)
@@ -1814,6 +1810,21 @@ func _drops_are_expiring() -> bool:
 	return false
 
 
+func subarea_name_at(world_position: Vector2) -> String:
+	var nearest_name: = ""
+	var nearest_distance_squared: = SUBAREA_NAME_RADIUS * SUBAREA_NAME_RADIUS
+	for label_value in Array(mine.get("labels", [])):
+		var label: Array = Array(label_value)
+		if label.size() < 3:
+			continue
+		var anchor: = Vector2(float(label[1]), float(label[2]))
+		var distance_squared: = world_position.distance_squared_to(anchor)
+		if distance_squared < nearest_distance_squared:
+			nearest_distance_squared = distance_squared
+			nearest_name = String(label[0]).to_lower().capitalize()
+	return nearest_name
+
+
 func _world_to_cell(point: Vector2) -> Vector2i:
 	return Vector2i(floori(point.x / TILE_SIZE), floori(point.y / TILE_SIZE))
 
@@ -1856,7 +1867,6 @@ func _draw() -> void :
 		_draw_bedrock_surface_cell(cell, Dictionary(blocks[cell]))
 	_draw_concealed_discoveries(start, finish)
 	_draw_barrier_art()
-	_draw_route_markers_and_labels()
 	_draw_cavern_landmarks()
 	_draw_entrance()
 	if RunState.is_depth_entrance_discovered(mine_id):
@@ -1927,7 +1937,6 @@ func _draw_partitioned_mine(start: Vector2i, finish: Vector2i) -> void:
 					else:
 						lit_draw_sections.add(paint)
 	lit_draw_sections.add(_draw_barrier_art)
-	lit_draw_sections.add(_draw_route_markers_and_labels)
 	lit_draw_sections.add(_draw_cavern_landmarks)
 	lit_draw_sections.add(_draw_entrance)
 	if RunState.is_depth_entrance_discovered(mine_id):
@@ -2243,36 +2252,6 @@ func _closed_polygon(points: PackedVector2Array) -> PackedVector2Array:
 func _barrier_noise(seed: int, channel: int) -> float:
 	var value: = float(seed * 15731 + channel * 789221)
 	return fposmod(sin(value * 0.000173) * 43758.5453, 1.0)
-
-
-func _draw_route_markers_and_labels() -> void :
-	for label_value in Array(mine.get("labels", [])):
-		var label: Array = Array(label_value)
-		if label.size() < 4:
-			continue
-		var position: = Vector2(float(label[1]), float(label[2]))
-		if player.global_position.distance_to(position) > 570.0:
-			continue
-		var color: = Color(String(label[3]))
-		if route_marker_texture != null:
-			var marker_size: = Vector2(82, 41)
-			_draw_canvas.draw_texture_rect(
-				route_marker_texture,
-				Rect2(position + Vector2( - marker_size.x * 0.5, 9.0), marker_size),
-				false,
-				Color(1, 1, 1, 0.72)
-			)
-		_draw_route_plaque(position, String(label[0]), color)
-
-
-func _draw_route_plaque(position: Vector2, text: String, color: Color) -> void :
-	var width: = clampf(64.0 + float(text.length()) * 4.6, 112.0, 190.0)
-	var rect: = Rect2(position + Vector2( - width * 0.5, -20.0), Vector2(width, 25.0))
-	_draw_canvas.draw_rect(rect, Color(0.012, 0.018, 0.016, 0.84), true)
-	_draw_canvas.draw_line(rect.position + Vector2(7, rect.size.y), rect.end - Vector2(7, 0), Color(color, 0.66), 1.2)
-	_draw_canvas.draw_circle(Vector2(rect.position.x + 6, rect.end.y), 2.2, Color(color, 0.82))
-	_draw_canvas.draw_circle(Vector2(rect.end.x - 6, rect.end.y), 2.2, Color(color, 0.82))
-	_draw_canvas.draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, 16), text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, color)
 
 
 func _draw_cavern_landmarks() -> void :
@@ -2848,7 +2827,6 @@ func depth_one_content_snapshot() -> Dictionary:
 			"pocket": String(mine_assets.pocket),
 			"cache": String(mine_assets.cache),
 			"shrine": String(mine_assets.shrine),
-			"route_marker": String(mine_assets.get("route_marker", "")),
 		},
 	}
 

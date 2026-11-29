@@ -1,3 +1,11 @@
+## Delområdenavn under minikartet – 29. november 2026
+
+Kandidat `9c0b9b6` på lokal gren `codex/mine-subareas-minimap-20261129`, fra DEV15.69-kilde `086c66c`. Verdensskilt og tilhørende gulvmarkører er fjernet. Nærmeste delområdenavn innenfor den eksisterende visningsradiusen følger spilleren under minikartet på dyp 1.
+
+Verifisert mot en isolert kopi av publisert DEV15.69 der kun `main.gd`, `minimap_overlay.gd`, `mossvein_mine.gd` og skriptenes nødvendige remaps ble skiftet ut. Pakke-SHA-256 `28e6656f767755bebf84188297c6811be4509a085b8807aa70fac4ce2bf0cda3`. Godot 4.7.2 med Mesa llvmpipe bestod `tools/review_mine_subareas.gd` på 667×375, 844×390 og 932×430. Dekket alle 12 navn i de fire gruvene, navnløse områder, overgang til dyp 2 og retur til overflaten. Kontrollerte 27 skjermbilder, inkludert det lengste navnet på minste skjerm.
+
+Kjør den grafiske testen via `tools/run_rendered_isolated.py` med kandidatens `--main-pack`, ekstern `--script /sti/til/tools/review_mine_subareas.gd` og `SUBAREA_OUTPUT` satt til ønsket bildemappe. Lokale skjermbilder og logger ligger i `../verified-{667x375,844x390,932x430}`. `input` bestod på begge pakker. Headless-testene `onboarding` og `one-point-zero-ui` ga identiske feil på original og kandidat. WebKit og fysisk iPhone er uprøvd. Lokal commit er klar, og opplasting til GitHub krever uttrykkelig godkjenning etter at automatisk gjennomgang avviste push.
+
 [DEV15.69 · Gruvelykter og veibelysning](area-lighting/HANDOFF.md) er gjeldende DEV-versjon. Bygg og gjenta plasseringssjekken med `.github/area-lighting/package.py` og `.github/area-lighting/render.py` på Godot 4.7.2. Bruk DEV15.68-rollback som pakkegrunnlag. Mac/ANGLE Metal og lokal Linux/Mesa llvmpipe bestod 95 kontroller i hver av 667×375, 844×390 og 932×430. Ordinær WebKit-oppstart og lagring bestod. Se overleveringen for verifiserte kilder, testbilder, hasher og publiseringskvitteringer.
 
 Forrige utgave var [DEV15.68 · Snakkeboble hos Mara](mara-dialogue/HANDOFF.md).

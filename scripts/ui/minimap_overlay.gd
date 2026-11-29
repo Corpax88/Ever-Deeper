@@ -18,6 +18,7 @@ var navigation_bounds: Rect2 = Rect2()
 var _biome_cards: Array[Control] = []
 var _phase: = "surface"
 var _location_name: = "SURFACE"
+var _subarea_name: = ""
 var _player_position: = Vector2.ZERO
 var _world_rect: = Rect2(Vector2.ZERO, Vector2(4480, 1280))
 var _view_rect: = Rect2()
@@ -53,10 +54,12 @@ func set_snapshot(
 	world_rect: Rect2,
 	view_rect: Rect2,
 	objective_position: Vector2 = Vector2.ZERO,
-	has_objective: bool = false
+	has_objective: bool = false,
+	subarea_name: String = ""
 ) -> void :
 	_phase = phase
 	_location_name = location_name.to_upper()
+	_subarea_name = subarea_name
 	_player_position = player_position
 	_world_rect = world_rect if world_rect.has_area() else Rect2(Vector2.ZERO, Vector2.ONE)
 	_view_rect = view_rect
@@ -75,6 +78,7 @@ func debug_snapshot() -> Dictionary:
 		"visible": visible,
 		"phase": _phase,
 		"location": _location_name,
+		"subarea": _subarea_name,
 		"map_rect": _map_rect,
 		"world_rect": _world_rect,
 		"player_inside": _world_rect.has_point(_player_position),
@@ -136,6 +140,15 @@ func _draw() -> void:
 		if _phase != "treasury": _draw_biome_cards()
 		content=_expanded_content_rect()
 		_draw_legend(font)
+	elif not _subarea_name.is_empty():
+		const CAPTION_SIZE: = 16
+		var caption_width: = font.get_string_size(_subarea_name, HORIZONTAL_ALIGNMENT_LEFT, -1, CAPTION_SIZE).x
+		var caption_x: = minf(_map_rect.get_center().x - caption_width * 0.5, _map_rect.end.x - caption_width)
+		var caption_at: = Vector2(caption_x, _map_rect.end.y + 17.0)
+		draw_string_outline(font, caption_at, _subarea_name, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, CAPTION_SIZE, 3, Color("14110d"))
+		draw_string(font, caption_at, _subarea_name, HORIZONTAL_ALIGNMENT_LEFT,
+			-1, CAPTION_SIZE, Color("e4d8bf"))
 	draw_rect(content,Color("101416"))
 	var has_terrain: bool = cartography!=null and cartography.texture!=null
 	_display_world=_world_rect
