@@ -19,6 +19,11 @@ func run() -> void:
 	game._start_new_game()
 	await create_timer(0.25).timeout
 	game.quick_tutorial.dismiss()
+	if OS.get_environment("SKILLS_SURFACE_CHECK").is_empty():
+		if not game._dev_jump_mine("mossMine", 1):
+			push_error("Could not enter Mossvein for Skills review")
+			quit(1)
+			return
 	game._open_miner_skills()
 	var panel: Control = game.miner_skills_panel
 	var painting: AtlasTexture = panel.portrait.texture

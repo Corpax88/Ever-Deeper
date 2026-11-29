@@ -2,7 +2,7 @@ name: Ever-Deeper painted Skills portrait QA
 on:
   push:
     branches: [codex/skills-painted-portrait-20261129]
-    paths: ['.github/skills-painted/**', '.github/workflows/skills-painted.yml']
+    paths: ['.github/skills-painted/**', '.github/workflows/skills-painted.yml', 'tools/review_painted_skills.gd', 'assets/ui/skills/miner-mole-portrait-painted-v2.png', 'scripts/ui/miner_skills_panel.gd']
 permissions: {contents: read}
 concurrency: {group: ever-deeper-skills-painted-qa, cancel-in-progress: true}
 jobs:
