@@ -19,6 +19,7 @@ var trapped_ticks := 0
 var world: Node2D
 var hero: Node2D
 var sprite: Sprite2D
+var earthshaker_fx: Node2D
 var lamp: HeadlampBeam
 var mode: String = "follow"
 var facing: Vector2 = Vector2.DOWN
@@ -72,9 +73,16 @@ const HELP_RADIUS: float = 600.0
 const THINK_INTERVAL: float = 0.30
 const EARTHSHAKER_LENGTH: int = 7
 const EARTHSHAKER_RECHARGE: float = 8.0
-const EARTHSHAKER_WINDUP: float = 0.44
-const EARTHSHAKER_HIT_TIME: float = 0.27
-const EARTHSHAKER_STEP_SPEED: float = 250.0
+const EARTHSHAKER_WINDUP: float = 0.18
+const EARTHSHAKER_SPEED: float = 720.0
+const EARTHSHAKER_ROLL_RATE: float = 5.5
+const EARTHSHAKER_BODY_HEIGHT: float = -33.0
+# Outline of the forward paw in the right-facing shake frame, in atlas pixels.
+const EARTHSHAKER_PAW := [
+	Vector2(952,376), Vector2(977,376), Vector2(992,381), Vector2(1011,393),
+	Vector2(1017,404), Vector2(1010,415), Vector2(1004,423), Vector2(994,420),
+	Vector2(975,419), Vector2(958,415), Vector2(950,400),
+]
 
 
 func _ready() -> void:
@@ -89,6 +97,11 @@ func _ready() -> void:
 	sprite.offset = Vector2(0,-114)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(sprite)
+	earthshaker_fx=Node2D.new()
+	earthshaker_fx.z_index=1
+	earthshaker_fx.hide()
+	earthshaker_fx.draw.connect(_draw_earthshaker_effect)
+	add_child(earthshaker_fx)
 	lamp = HeadlampBeam.new()
 	lamp.name = "PremiumHeadlamp"
 	lamp.position = Vector2(0,-59)
@@ -551,42 +564,65 @@ func _earthshaker_landing(cell: Vector2i, direction: Vector2i = Vector2i.ZERO) -
 			distance=score
 	return best
 
-func _earthshaker_hit_time() -> float:
-	return EARTHSHAKER_WINDUP if earthshaker_dug == 0 else EARTHSHAKER_HIT_TIME
-
 func _update_earthshaker(delta: float) -> void:
 	if action == "earthshaker":
-		action_clock+=delta
-		if earthshaker_dug == 0 and automatic_task and not _hero_mining_toward_task():
+		if automatic_task and not _hero_mining_toward_task():
 			recall()
 			return
-		if action_clock < _earthshaker_hit_time(): return
-		if int(world.call("companion_dig",task_point,false)) == 0:
-			_finish_earthshaker()
-			return
-		earthshaker_dug+=1
-		dug_total+=1
-		shake_cooldown=EARTHSHAKER_RECHARGE
-		AudioDirector.play_mining("stone",true,false,false)
-		action="walk"
-		destination=task_point
+		action_clock+=delta
+		if action_clock < EARTHSHAKER_WINDUP: return
+		action="earthshaker_dash"
+		action_clock=0.0
+		destination=global_position
+	action_clock+=delta
+	if global_position.is_equal_approx(destination) and not _open_earthshaker_tile():
+		_finish_earthshaker()
 		return
-	var next := global_position.move_toward(destination,EARTHSHAKER_STEP_SPEED*delta)
+	var next := global_position.move_toward(destination,EARTHSHAKER_SPEED*delta)
 	if not _segment_clear(global_position,next):
 		_finish_earthshaker()
 		return
 	global_position=next
-	if not global_position.is_equal_approx(destination): return
-	if earthshaker_dug >= EARTHSHAKER_LENGTH:
-		_finish_earthshaker()
-		return
-	var cell: Vector2i = world.call("_world_to_cell",destination)
-	task_point=world.call("_cell_center",cell+earthshaker_direction)
-	if not bool(world.call("companion_can_dig",task_point)):
-		_finish_earthshaker()
-		return
-	action="earthshaker"
-	action_clock=0.0
+
+func _open_earthshaker_tile() -> bool:
+	if earthshaker_dug >= EARTHSHAKER_LENGTH: return false
+	if earthshaker_dug > 0:
+		var cell: Vector2i = world.call("_world_to_cell",destination)
+		task_point=world.call("_cell_center",cell+earthshaker_direction)
+	if int(world.call("companion_dig",task_point,false)) == 0: return false
+	earthshaker_dug+=1
+	dug_total+=1
+	shake_cooldown=EARTHSHAKER_RECHARGE
+	destination=task_point
+	AudioDirector.play_mining("stone",true,false,false)
+	return true
+
+func _earthshaker_roll() -> float:
+	return action_clock*EARTHSHAKER_ROLL_RATE*TAU
+
+func _draw_earthshaker_effect() -> void:
+	if action != "earthshaker_dash": return
+	var roll := _earthshaker_roll()
+	earthshaker_fx.draw_set_transform(Vector2(0,EARTHSHAKER_BODY_HEIGHT),facing.angle())
+	var spiral := PackedVector2Array()
+	for index in range(21):
+		var progress := float(index)/20.0
+		var offset := sin(roll+progress*TAU*1.2)*lerpf(8.0,23.0,progress)
+		spiral.append(Vector2(47.0-progress*118.0,offset))
+	earthshaker_fx.draw_polyline(spiral,Color(0.56,0.27,0.10,0.65),4.0,true)
+	earthshaker_fx.draw_polyline(spiral,Color(1.0,0.74,0.32,0.96),1.7,true)
+	for index in range(5):
+		var pulse := fposmod(action_clock*3.4+float(index)*0.21,1.0)
+		var lift := sin(roll*0.5+float(index)*2.4)*lerpf(12.0,30.0,pulse)
+		var origin := Vector2(-9.0-pulse*66.0,lift)
+		var tint := Color(1.0,0.72,0.36,0.78*(1.0-pulse))
+		earthshaker_fx.draw_line(origin,origin-Vector2(9.0+pulse*13.0,-lift*0.10),tint,2.0,true)
+	var reach := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for point: Vector2 in EARTHSHAKER_PAW:
+		reach.append(Vector2(15.0+(point.x-950.0)*0.53,sin(roll)*11.0+(point.y-400.0)*0.38))
+		uv.append(point/SHAKE.get_size())
+	earthshaker_fx.draw_polygon(reach,PackedColorArray([Color.WHITE]),uv,SHAKE)
 
 func _finish_earthshaker() -> void:
 	recall()
@@ -637,13 +673,30 @@ func _update_action(delta: float) -> void:
 	if action_clock>=(0.72 if action=="pickup" else 0.84): recall()
 
 func _draw_pose() -> void:
+	var dashing := action == "earthshaker_dash"
+	earthshaker_fx.visible=dashing
+	if dashing:
+		var roll := _earthshaker_roll()
+		sprite.texture=SHAKE
+		sprite.frame=7
+		sprite.offset=Vector2.ZERO
+		sprite.position=Vector2(0,EARTHSHAKER_BODY_HEIGHT)+facing*4.0
+		sprite.rotation=facing.angle()+sin(roll)*0.12
+		sprite.scale=Vector2(1.13,0.18+0.82*absf(cos(roll)))*(74.0/256.0)
+		sprite.flip_v=cos(roll)<0.0
+		lamp.position=sprite.position+facing*23.0
+		lamp.set_direction(facing)
+		earthshaker_fx.queue_redraw()
+		return
+	sprite.offset=Vector2(0,-114)
+	sprite.flip_v=false
 	var row: int = 1 if absf(facing.x)>absf(facing.y) and facing.x>0 else 3 if absf(facing.x)>absf(facing.y) else 0 if facing.y>=0 else 2
 	var frame: int = 0
 	sprite.texture=WALK
 	if action=="walk": frame=int(animation_clock*(13.0 if mode=="earthshaker_return" else 8.0))%4
 	elif action=="earthshaker":
 		sprite.texture=SHAKE
-		frame=mini(3,int(action_clock*4.0/_earthshaker_hit_time()))
+		frame=mini(3,int(action_clock*4.0/EARTHSHAKER_WINDUP))
 	elif action in ["pickup","eat"]:
 		sprite.texture=PICKUP
 		frame=mini(3,int(action_clock/0.18))

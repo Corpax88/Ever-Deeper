@@ -265,7 +265,7 @@ func _together() -> void:
 		b.name="Command_"+skill_id
 		b.custom_minimum_size=Vector2(391,96)
 		b.disabled=not owned
-		if skill_id=="shake": b.tooltip_text="I dig up to 7 tiles straight ahead, then run back to you."
+		if skill_id=="shake": b.tooltip_text="I spin through up to 7 tiles in one burst, then run back to you."
 
 func _how() -> void:
 	var help_scroll=preload("res://scripts/ui/touch_scroll_container.gd").new()
