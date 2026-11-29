@@ -78,6 +78,7 @@ func check_tunnel(direction: Vector2i, manual: bool) -> void:
 	var captured_windup := false
 	var roll_facings: Dictionary = {}
 	var windup_tick := -1
+	var previous_action := ""
 	var first_hit_tick := -1
 	var last_hit_tick := -1
 	var previous_hits := 0
@@ -85,10 +86,11 @@ func check_tunnel(direction: Vector2i, manual: bool) -> void:
 	for tick in 420:
 		advance(1)
 		if mole.action == "earthshaker":
-			if windup_tick < 0: windup_tick = tick
+			if previous_action != "earthshaker": windup_tick = tick
 			if direction == Vector2i.RIGHT and not captured_windup and mole.action_clock > 0.12:
 				captured_windup = true
 				await capture("01-windup")
+		previous_action = mole.action
 		if mole.action == "earthshaker_dash":
 			check(mole.earthshaker_fx.visible,label+" spiral visible during dash")
 			roll_facings[mole.sprite.flip_v] = true
@@ -115,7 +117,7 @@ func check_tunnel(direction: Vector2i, manual: bool) -> void:
 	check(hits_seen == 7,label+" all seven hits")
 	check(roll_facings.size() == 2,label+" rolls through both body orientations")
 	check(not mole.earthshaker_fx.visible,label+" effect ends on return")
-	check(first_hit_tick-windup_tick <= 12,label+" short windup")
+	check(windup_tick >= 0 and first_hit_tick-windup_tick <= 12,label+" short windup (%d ticks)" % (first_hit_tick-windup_tick))
 	check(last_hit_tick-first_hit_tick <= 28,label+" seven impacts in under half a second")
 	print("Earthshaker ",label,": ",roundi((last_hit_tick-first_hit_tick)*STEP*1000),"ms first to last hit")
 	check(world.blocks.has(FIRST+direction*7),label+" eighth tile remains")
@@ -143,6 +145,9 @@ func run() -> void:
 		push_error("Earthshaker fixture could not enter Mossvein.")
 		quit(1)
 		return
+	# Let the companion UI finish its deferred relocation for the new mine.
+	await process_frame
+	await process_frame
 	world = game.mine_world
 	# Rendering awaits frames. Only the test's fixed physics ticks may drive mining.
 	world.set_process(false)
