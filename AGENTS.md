@@ -2,6 +2,8 @@
 
 Mats har 29. november 2026 gitt stående godkjenning til å laste opp ferdige Ever-Deeper-endringer til prosjektets GitHub-repo og publisere på DEV etter de vanlige testene. Denne godkjenningen gjelder videre oppgaver i prosjektet. En DEV-publisering inkluderer endringsloggen på nettstedet. LIVE-utgivelser håndteres separat.
 
+[DEV15.72 · Tydeligere fast fjell i gruvene](docs/bedrock-readability/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.71 · Håndmalt portrett i Skills](docs/skills-painted/HANDOFF.md) er publisert og verifisert.
 
 [DEV15.70 · Delområdenavn under minikartet](docs/mine-subareas/HANDOFF.md) er publisert og verifisert.

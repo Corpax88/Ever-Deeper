@@ -1,3 +1,5 @@
+[DEV15.72 · Tydeligere fast fjell i gruvene](bedrock-readability/HANDOFF.md) er publisert og verifisert.
+
 [DEV15.71 · Håndmalt portrett i Skills](skills-painted/HANDOFF.md) er publisert og verifisert.
 
 [DEV15.70 · Delområdenavn under minikartet](mine-subareas/HANDOFF.md) er publisert og verifisert.
