@@ -1,0 +1,33 @@
+name: Extract reviewed mine chamber screenshots
+on:
+  push:
+    branches: [codex/mine-chamber-signs-evidence-20261129]
+    paths: ['.github/workflows/review-mine-chamber-evidence.yml']
+permissions: {actions: read, contents: read}
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mine-chamber-signs-evidence
+          github-token: '${{ github.token }}'
+          run-id: 46244977908
+          path: original
+      - name: Retain exact Burning Grotto and representative screenshots
+        run: |
+          mkdir -p selected
+          cp original/manifest.json original/qa-build-receipt.json original/webkit/report.json selected/
+          for size in 667x375 844x390 932x430; do
+            cp "original/$size/godot.log" "selected/$size-godot.log"
+            cp "original/$size/emberMine-d1-burning_grotto-claimed.png" "selected/$size-burning-grotto.png"
+          done
+          cp original/844x390/emberMine-d1-burning_grotto-ready.png original/844x390/emberMine-d2-deep_burning_grotto-claimed.png selected/
+          for mine in mossMine moonMine starMine; do
+            for depth in 1 2; do
+              find original/844x390 -name "$mine-d$depth-*-claimed.png" -print0 | sort -z | sed -z -n '1p' | xargs -0 -r cp -t selected
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: mine-chamber-signs-review-subset, path: selected, retention-days: 30}
