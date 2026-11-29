@@ -2706,29 +2706,6 @@ func _draw_pocket_landmarks() -> void :
 				false,
 				Color(0.48, 0.47, 0.45, 0.3) if claimed else Color.WHITE
 			)
-		_draw_pocket_landmark_label(cavern, reward, position, claimed)
-
-
-func _draw_pocket_landmark_label(
-	cavern: Dictionary,
-	reward: Dictionary,
-	position: Vector2,
-	claimed: bool
-) -> void :
-	var name: = String(cavern.name).to_upper()
-	var reward_label: String
-	if String(reward.get("kind", "")) == "shrine":
-		var remaining: = ceili(float(shrine_cooldowns.get(String(reward.id), 0.0)))
-		reward_label = "RECHARGING %dS" % remaining if claimed else "SUPER DIGGING READY"
-	else:
-		reward_label = "DEPLETED" if claimed else String(reward.get("label", reward.get("kind", "POCKET"))).to_upper()
-	var width: = clampf(90.0 + float(maxi(name.length(), reward_label.length())) * 3.8, 158.0, 226.0)
-	var rect: = Rect2(position + Vector2( - width * 0.5, 67.0), Vector2(width, 42.0))
-	var accent: = _profile_color("detail", "ffd58a")
-	_draw_canvas.draw_rect(rect, Color(0.008, 0.011, 0.015, 0.84), true)
-	_draw_canvas.draw_rect(rect, Color(accent, 0.26 if claimed else 0.58), false, 1.0)
-	_draw_canvas.draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, 16), name, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, Color(accent, 0.72 if claimed else 0.98))
-	_draw_canvas.draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, 33), reward_label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 8, Color(0.76, 0.78, 0.82, 0.76 if claimed else 0.94))
 
 
 func _draw_depth_landmarks() -> void :

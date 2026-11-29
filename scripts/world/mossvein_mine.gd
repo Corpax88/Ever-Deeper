@@ -2309,23 +2309,6 @@ func _draw_cavern_landmarks() -> void :
 			var size: = source_size * scale_factor
 			_draw_canvas.draw_circle(position + Vector2(0, 13), 51.0, Color(accent, 0.09))
 			_draw_canvas.draw_texture_rect(texture, Rect2(position - size * Vector2(0.5, 0.62), size), false)
-		var reward_text: = "DEPLETED" if claimed else String(reward.get("label", kind)).to_upper()
-		_draw_cavern_label(position, String(cavern.name).to_upper(), reward_text, accent, claimed)
-
-
-func _draw_cavern_label(
-	position: Vector2,
-	name: String,
-	reward_text: String,
-	color: Color,
-	claimed: bool
-) -> void :
-	var width: = clampf(90.0 + float(maxi(name.length(), reward_text.length())) * 3.8, 150.0, 222.0)
-	var rect: = Rect2(position + Vector2( - width * 0.5, 66.0), Vector2(width, 42.0))
-	_draw_canvas.draw_rect(rect, Color(0.008, 0.013, 0.012, 0.82), true)
-	_draw_canvas.draw_rect(rect, Color(color, 0.25 if claimed else 0.56), false, 1.0)
-	_draw_canvas.draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, 16), name, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9, Color(color, 0.72 if claimed else 0.98))
-	_draw_canvas.draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, 33), reward_text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 8, Color(0.72, 0.75, 0.7, 0.76 if claimed else 0.94))
 
 
 func _role_has_blocks(role: String) -> bool:
